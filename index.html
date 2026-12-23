@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>صوّر وشوف</title>
+<meta name="claude:search" content="صفحة بالعربية يرفع فيها الطالب صورته فتتركب على مشهد كوميدي من خمسة: خبر عاجل، براءة اختراع، ملصق مطلوب، صورة بكسلات، وروبوت. ألوانها بترولي وبرتقالي بشكل مربعات. فلتر صور كوميدي.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<style>
+:root{--k:#052B33;--b:#0B5563;--a:#FF5B2E;--t:#8FD3CF}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--k);color:#fff;font:600 16px/1.6 Cairo,Tahoma,sans-serif}
+main{max-width:1000px;margin:auto;padding:18px 16px 40px;display:grid;gap:16px}
+h1{font-size:clamp(28px,8vw,44px);line-height:1.25;font-weight:900;margin:0}p{margin:0}
+canvas{width:100%;display:block;touch-action:none;cursor:grab;border-radius:6px}
+.c{display:grid;gap:14px;align-content:start}
+label.up,button{font:800 17px Cairo,Tahoma,sans-serif;min-height:52px;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;display:grid;place-items:center;text-align:center;width:100%}
+.up{background:var(--a);color:var(--k);font-size:20px!important}#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+.up,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.alt{background:var(--b);color:#fff}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text]{font:700 17px Cairo,Tahoma,sans-serif;width:100%;min-height:48px;border:2px solid var(--t);border-radius:6px;background:#fff;color:var(--k);padding:6px 12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--a)}
+small{font-size:14px;color:#CFE9E6;font-weight:600}a{color:#FFB08F}
+#out{position:fixed;inset:0;background:#052B33f2;overflow:auto;padding:16px;text-align:center}#out[hidden]{display:none}#out img{max-width:min(100%,520px);max-height:74vh;display:block;margin:10px auto;border-radius:6px}#out button{max-width:320px;margin:10px auto}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}main>header{grid-column:1/-1}}
+</style></head><body>
+<main><header><h1 id="ttl"></h1><p id="sub"></p></header>
+<canvas id="cv" width="1080" height="1350" role="img" aria-label="الصورة الكوميدية"></canvas>
+<div class="c"><input type="file" id="file" accept="image/*"><label class="up" for="file" id="upl">اختار صورتك</label>
+<div><label for="nm">الاسم اللي هيتكتب</label><input type="text" id="nm" maxlength="18" placeholder="اسمك أو اسم صاحبك"></div>
+<div><label for="zm">قرّب أو بعّد، وحرّك الوش بصباعك على الصورة</label><input type="range" id="zm" min="100" max="350" value="100"></div>
+<div class="two"><button class="alt" id="joke">غيّر النكتة</button><button class="alt" id="save">احفظ الصورة</button></div>
+<small>صورتك بتفضل على موبايلك ومش بتترفع في أي مكان. ولو هتستخدم صورة صاحبك، استأذنه الأول.</small>
+<p>ده درس من كتاب البرمجة مع م. عبدالفتاح. <a href="https://wa.me/201515760332">كلّمنا واتساب</a> <bdi>01515760332</bdi></p>
+<small id="tease"></small></div></main>
+<div id="out" hidden><p id="how"></p><img id="img" alt="صورتك الجاهزة"><button class="up" id="dl">نزّل الصورة</button><button class="alt" id="cl">ارجع</button></div>
+<script>{
+const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d'),K='#052B33',B='#0B5563',A='#FF5B2E',T='#8FD3CF',W='#fff';
+const S={
+u1:{t:'إنت خبر عاجل',s:'ارفع صورتك وشوف الجريدة كاتبة عنك إيه.',next:'في الوحدة الجاية: اختراعك هيتسجل رسمي.',j:['طالب يذاكر يومين ورا بعض، والخبراء في حيرة','شاهد عيان: قال هنام بدري، ونام الفجر','العثور على طالب فهم الدرس من أول مرة','يفتح الكتاب عشر دقائق ويطلب إجازة أسبوع','مصدر مسؤول: كان ناوي يذاكر من بكرة','طالب يرد على جروب الفصل بعد 3 أيام']},
+u2:{t:'اختراعك اتسجل',s:'ارفع صورتك واستلم براءة اختراعك.',next:'في الوحدة الجاية: خلي بالك، صورتك هتبقى على ملصق.',j:['منبه يصحّى الجيران وصاحبه نايم','طريقة مذاكرة بالنظر إلى الغلاف فقط','قلم يكتب «هراجعها بعدين» تلقائيًا','شاحن يشتغل لما البطارية توصل 1% بس','كرسي يلف كل ما تقرب تفهم المسألة','جهاز يخفي الموبايل ساعة ويرجعه بعد دقيقة']},
+u3:{t:'إنت مطلوب',s:'ارفع صورتك واعرف تهمتك.',next:'في الوحدة الجاية: صورتك هتتحول لأرقام.',j:['كلمة مروره 123456، وكاتبها على الشاشة','ضغط على «مبروك، ربحت هاتفًا» سبع مرات','كلمة مرور واحدة لـ 14 موقع','بيأجل التحديث من سنة 2024','ساب حسابه مفتوح على جهاز المعمل','سؤاله السري: ما اسمك؟']},
+u6:{t:'نسختك الرقمية',s:'ارفع صورتك وشوف الكمبيوتر بيشوفك إزاي.',next:'في الوحدة الجاية: هنركّب لك معالج.',j:['تم ضغطك، وفقدنا ساعتين نوم','الدقة قليلة، والدم خفيف','حجمك 4 بايت، والدماغ 1 تيرا','آخر تحديث: قبل الامتحان بليلة','لون الوش اتخزن في 1 بت','مشاعرك محتاجة مساحة أكبر']},
+u7:{t:'تم تجميعك',s:'ارفع صورتك واستلم مواصفاتك.',next:'خلصت الوحدات؟ افتح خزنة الأدلة في آخر الكتاب.',j:['الذاكرة: تمتلئ بعد صفحتين','المعالج: سريع في الأكل، بطيء في الواجب','التخزين: مليان لقطات شاشة','التبريد: كوباية شاي','نظام التشغيل: محتاج إعادة تشغيل بعد الظهر','البطارية: 3% من الصبح']}};
+let u='u1',img=null,z=1,dx=0,dy=0,ji=0;
+const nm=()=>$('nm').value.trim()||'طالب مجهول';
+function tx(s,X,Y,sz,c,o={}){x.direction='rtl';x.textAlign=o.al||'center';x.textBaseline='alphabetic';x.fillStyle=c;do{x.font=`${o.w||900} ${sz}px Cairo,Tahoma,sans-serif`;sz-=2}while(x.measureText(s).width>(o.mw||960)&&sz>18);x.fillText(s,X,Y)}
+function wrap(s,X,Y,sz,c,mw,lh,o={}){x.font=`${o.w||900} ${sz}px Cairo,Tahoma,sans-serif`;let l='',a=[];for(const w of s.split(' ')){if(x.measureText(l+' '+w).width>mw&&l){a.push(l);l=w}else l=l?l+' '+w:w}a.push(l);a.forEach((q,i)=>tx(q,X,Y+i*lh,sz,c,{...o,mw}));return a.length}
+const R=(c,X,Y,w,h,r=0)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
+const P=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fill()};
+// الوش: نفس الصورة بأي إطار
+function pic(g,X,Y,w,h){if(img){const k=Math.max(w/img.width,h/img.height)*z;const iw=img.width*k,ih=img.height*k;
+  const mx=(iw-w)/2,my=(ih-h)/2,ox=Math.max(-mx,Math.min(mx,dx*w)),oy=Math.max(-my,Math.min(my,dy*h));g.drawImage(img,X-mx+ox,Y-my+oy,iw,ih);return}
+  g.fillStyle='#CFE9E6';g.fillRect(X,Y,w,h);const s=Math.min(w,h)/13,cx=X+w/2-6.5*s,cy=Y+h/2-6.5*s;const M=['....11111....','..111111111..','.11111111111.','.11111111111.','1112211122111','1112211122111','1111111111111','1111111111111','1121111111211','.12211111221.','.11222222211.','..111111111..','....11111....'];
+  M.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!='.'){g.fillStyle=q=='1'?A:K;g.fillRect(cx+i*s,cy+j*s,s+.6,s+.6)}}))}
+function face(X,Y,w,h,el){x.save();x.beginPath();el?x.ellipse(X+w/2,Y+h/2,w/2,h/2,0,0,7):x.rect(X,Y,w,h);x.clip();pic(x,X,Y,w,h);x.restore()}
+function mosaic(y0,y1,top,seed=7){let r=seed;const n=()=>(r=(r*16807)%2147483647)/2147483647;for(let j=y0;j<y1;j+=30)for(let i=0;i<1080;i+=30){const f=(j-y0)/(y1-y0);if(n()<(top?1-f:f)*1.15){x.fillStyle=[K,B,'#2A97A0',T][Math.min(3,(top?f:1-f)*3.2+n()*.9|0)];x.fillRect(i,j,30.5,30.5)}}}
+function foot(c,s='البرمجة مع م. عبدالفتاح'){tx(s,1030,1318,32,c,{al:'right',w:800,mw:560});x.direction='ltr';x.textAlign='left';x.font='700 30px Cairo,Tahoma,sans-serif';x.fillText('@abdelfatahprog',50,1318)}
+const D={
+u1(j){R('#F3F8F7',0,0,1080,1350);R(K,0,0,1080,150);tx('جريدة الفصل',540,108,86,W);R(A,0,150,1080,64);tx('عاجل',540,199,46,K);
+ const n=wrap(j,540,300,64,K,980,84);const y=n>1?420:340;R(B,60,y,960,1130-y);const h=1130-y;
+ // مذيع ببدلة وميكروفون
+ x.save();x.beginPath();x.rect(60,y,960,h);x.clip();mosaic(y,1130,true,11);P(K,[250,1130],[300,975],[450,915],[630,915],[780,975],[830,1130]);P(W,[455,915],[625,915],[540,1070]);P(A,[515,935],[565,935],[580,1060],[540,1100],[500,1060]);face(360,y+22,360,915-y,true);R('#1b1b1b',835,960,34,170,8);x.fillStyle=A;x.beginPath();x.arc(852,930,52,0,7);x.fill();tx('هوا',852,944,34,K);x.restore();
+ R(K,60,1130,960,72);tx('بطل الخبر: '+nm(),540,1182,44,W,{w:800,mw:920});
+ x.save();x.translate(225,y+110);x.rotate(-.2);x.strokeStyle=A;x.lineWidth=8;R(W,-150,-62,300,120);x.strokeRect(-150,-62,300,120);tx('معلومة مضللة',0,18,44,A,{mw:270});x.restore();
+ tx('قبل ما تشير أي خبر، قارنه بمصدر تاني.',540,1258,34,B,{w:800});foot(K)},
+u2(j){R('#EAF5F3',0,0,1080,1350);x.strokeStyle=K;x.lineWidth=14;x.strokeRect(34,34,1012,1236);x.strokeStyle=A;x.lineWidth=5;x.strokeRect(58,58,964,1188);
+ tx('براءة اختراع',540,168,106,K);tx('لأصحاب الأفكار اللي محدش طلبها',540,254,34,B,{w:700});
+ // مخترع ببالطو ولمبة
+ x.save();x.beginPath();x.rect(70,262,940,560);x.clip();P(W,[240,822],[300,735],[450,690],[630,690],[780,735],[840,822]);x.strokeStyle=K;x.lineWidth=7;x.beginPath();x.moveTo(240,822);x.lineTo(300,735);x.lineTo(450,690);x.lineTo(540,800);x.lineTo(630,690);x.lineTo(780,735);x.lineTo(840,822);x.stroke();x.restore();
+ x.fillStyle=K;x.beginPath();x.ellipse(540,500,192,232,0,0,7);x.fill();face(360,280,360,440,true);
+ x.fillStyle='#FFD0B8';x.beginPath();x.arc(850,390,78,0,7);x.fill();x.fillStyle=A;x.beginPath();x.arc(850,390,56,0,7);x.fill();R(K,824,440,52,44,6);[[-120,-10],[-85,-90],[0,-125],[85,-90],[120,-10]].forEach(([a,b])=>{x.strokeStyle=A;x.lineWidth=10;x.beginPath();x.moveTo(850+a*.8,390+b*.8);x.lineTo(850+a*1.05,390+b*1.05);x.stroke()});
+ x.save();x.translate(225,410);x.rotate(-.18);x.fillStyle=A;x.beginPath();for(let i=0;i<32;i++){const r=i%2?92:112,a=i*Math.PI/16;x.lineTo(r*Math.cos(a),r*Math.sin(a))}x.fill();tx('مسجّل',0,-4,44,K,{mw:160});tx('رسمي جدًا',0,38,30,K,{mw:160});x.restore();
+ R(K,34,822,1012,96);tx('المخترع: '+nm(),540,888,56,W,{mw:940});wrap(j,540,1010,58,A,900,76);
+ tx('مدة الحماية: 20 سنة من تاريخ التقديم',540,1200,38,K,{w:800,mw:900});foot(K)},
+u3(j){R(K,0,0,1080,1350);mosaic(0,330,true,5);R(K,170,30,740,230);tx('مطلوب',540,195,180,A);
+ R('#CFE9E6',90,290,900,640);x.save();x.beginPath();x.rect(90,290,900,640);x.clip();for(let i=0;i<8;i++){R(T,90,330+i*80,900,5);x.direction='ltr';x.textAlign='left';x.fillStyle=B;x.font='800 30px Cairo';x.fillText(String(190-i*10),104,324+i*80)}
+ // هاكر بخطوط وشنطة كلمات مرور
+ P(W,[230,930],[285,800],[440,745],[640,745],[795,800],[850,930]);x.save();x.beginPath();[[230,930],[285,800],[440,745],[640,745],[795,800],[850,930]].forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.clip();for(let i=0;i<4;i++)R(K,200,765+i*52,700,26);x.restore();
+ x.fillStyle=K;x.beginPath();x.ellipse(540,545,196,240,0,Math.PI,0);x.fill();R(K,344,540,392,28);face(360,320,360,460,true);R(K,350,322,380,62,18);R(A,350,366,380,14);
+ x.fillStyle=A;x.beginPath();x.ellipse(872,830,112,104,0,0,7);x.fill();P(A,[835,745],[909,745],[935,700],[809,700]);tx('كلمات',872,826,40,K,{mw:180});tx('مرور',872,868,40,K,{mw:180});x.restore();
+ R(A,90,930,900,92);tx(nm(),540,995,62,K,{mw:860});tx('التهمة',540,1078,38,T,{w:800});wrap(j,540,1140,54,W,940,68);tx('المكافأة: كيس شيبسي',540,1268,36,'#FFB08F',{w:800});foot(T)},
+u6(j){R(K,0,0,1080,1350);tx('نسخة 8 بت من '+nm(),540,96,64,W);const n=40,m=44,s=24,o=document.createElement('canvas');o.width=n;o.height=m;const g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+ const t=document.createElement('canvas');t.width=n*8;t.height=m*8;pic(t.getContext('2d'),0,0,n*8,m*8);g.drawImage(t,0,0,n,m);const d=g.getImageData(0,0,n,m).data;const L=[];for(let i=0;i<n*m;i++)L.push(.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2]);const q=[...L].sort((a,b)=>a-b),lo=q[n*m*.03|0],hi=q[n*m*.97|0]||1;
+ const C=['#052B33','#0B5563','#2A97A0','#E8451A','#FF6A3D','#FFAA80','#FFE2CD'];x.textAlign='center';x.direction='ltr';x.font='700 13px Cairo';
+ L.forEach((v,i)=>{const X=60+i%n*s,Y=130+(i/n|0)*s,k=Math.max(0,Math.min(6,((v-lo)/(hi-lo||1))*7|0));x.fillStyle=C[k];x.fillRect(X,Y,s-1,s-1);x.fillStyle=k>2?'#6E1F0699':'#8FD3CF88';x.fillText(k>2?'1':'0',X+s/2,Y+17)});
+ wrap(j,540,1250,48,'#FFB08F',980,54);foot(T)},
+u7(j){R('#EAF5F3',0,0,1080,1350);mosaic(0,260,true,3);R(K,130,30,820,120,10);tx('تم تجميع '+nm(),540,115,70,W,{mw:760});
+ R(K,530,180,20,70);x.fillStyle=A;x.beginPath();x.arc(540,180,28,0,7);x.fill();R(K,270,240,540,500,60);R(B,225,410,50,150,14);R(B,805,410,50,150,14);x.save();x.beginPath();x.roundRect?x.roundRect(310,280,460,420,36):x.rect(310,280,460,420);x.clip();pic(x,310,280,460,420);x.fillStyle='#052B3322';for(let i=280;i<700;i+=12)x.fillRect(310,i,460,3);x.restore();
+ R(K,480,740,120,44);R(B,240,784,600,280,40);R(K,120,820,100,200,30);R(K,860,820,100,200,30);x.fillStyle=A;x.beginPath();x.arc(170,1050,44,0,7);x.arc(910,1050,44,0,7);x.fill();R(W,300,830,250,130,12);x.fillStyle=A;[0,1,2,3,4,5].forEach(i=>x.fillRect(322+i*36,930-[30,62,44,80,24,56][i],24,[30,62,44,80,24,56][i]));tx('CPU',685,910,72,W,{mw:200});['#FF5B2E','#8FD3CF','#fff','#FF5B2E'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(610+i*50,1000,16,0,7);x.fill()});
+ R(A,0,1110,1080,130);tx(j,540,1196,58,K,{mw:1000});tx('الضمان: لحد آخر السنة',540,1282,30,B,{w:800,mw:300});foot(K)}};
+function draw(){x.setTransform(1,0,0,1,0,0);D[u](S[u].j[ji])}
+function go(){const h=location.hash.slice(1);u=S[h]?h:'u1';ji=0;$('ttl').textContent=S[u].t;$('sub').textContent=S[u].s;$('tease').textContent=S[u].next;draw()}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image,l=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c;z=1;dx=dy=0;$('zm').value=100;$('upl').textContent='غيّر الصورة';URL.revokeObjectURL(l);draw()};i.onerror=()=>{$('upl').textContent='الصورة دي مش بتفتح، جرّب واحدة تانية'};i.src=l};
+$('nm').oninput=draw;$('zm').oninput=e=>{z=e.target.value/100;draw()};$('joke').onclick=()=>{ji=(ji+1)%S[u].j.length;draw()};
+let p=null;cv.onpointerdown=e=>{p=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!p)return;const w=cv.clientWidth*.36;dx+=(e.clientX-p[0])/w;dy+=(e.clientY-p[1])/w;p=[e.clientX,e.clientY];draw()};cv.onpointerup=cv.onpointercancel=()=>p=null;
+const hosted=()=>self!==top;
+$('save').onclick=()=>{$('img').src=cv.toDataURL('image/jpeg',.92);$('how').textContent='اضغط مطولًا على الصورة واحفظها، وابعتها لصاحبك.';$('dl').hidden=hosted();$('dl').style.display=hosted()?'none':'';$('out').hidden=false};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=$('img').src;a.download='sawar-w-shoof.jpg';a.click()};$('cl').onclick=()=>$('out').hidden=true;
+addEventListener('hashchange',go);go();Promise.all([700,800,900].map(w=>document.fonts.load(w+' 40px Cairo','أ1'))).then(draw).catch(()=>{});
+}</script></body></html>
